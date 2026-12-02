@@ -26,6 +26,8 @@
 	excludesfile = /Users/bp/.gitignore_global
 [branch]
 	autosetupmerge = true
+[init]
+	defaultBranch = main
 [merge]
 	stat = true
 	tool = Kaleidoscope
