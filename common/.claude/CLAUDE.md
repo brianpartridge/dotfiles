@@ -32,7 +32,7 @@ Prefer `rg` over `grep` whenever it is available, because it is so much faster.
 # Xcode Builds
 
 When you build or test with `xcodebuild` from the command line, always add `-derivedDataPath`. This does not apply to builds in the Xcode GUI.
-- Use `~/Library/Developer/Xcode/DerivedData/claude-<session id>-<project>`. Example: `claude-local_1a2b3c4d-Silo`.
+- Use `~/Library/Developer/Xcode/DerivedData/claude-<session id>-<project>`. Example: `claude-local_1a2b3c4d-MyApp`.
 - Get the session id once with `echo $CLAUDE_CODE_HOST_SESSION_ID`. Write the id literally in the command. Do not write `$CLAUDE_CODE_HOST_SESSION_ID` in the command.
 - Put the flag in the same Bash command as `xcodebuild`. Do not create the folder first. Let `xcodebuild` create it.
 - Never use a folder inside the checkout, the checkout itself, or one of its parents.
