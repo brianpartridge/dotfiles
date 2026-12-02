@@ -26,6 +26,8 @@
 	whitespace = trailing-space,space-before-tab
 [branch]
 	autosetupmerge = true
+[init]
+	defaultBranch = main
 [merge]
 	stat = true
 [push]
