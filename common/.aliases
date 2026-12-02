@@ -49,10 +49,6 @@ alias bt="b test"
 
 # Build the world
 alias bbw="bb //..."
-alias bbc="bb //Code/Apps/CashApp"
-
-# Run CashApp
-alias brc="bb run //Code/Apps/CashApp"
 
 # # Get the path to a module. Module name is expected as a parameter.
 # module_path() {
