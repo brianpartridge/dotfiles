@@ -22,6 +22,16 @@ Always communicate using ASD-STE100 Simplified Technical English. Apply these ru
 Always lint code before committing.
 Unless directed to otherwise, only create draft PRs. I'll promote them when I think they are ready for wider review.
 
+# UI Design
+
+When we discuss the appearance of a new UI component, iterate on the design in Figma before you write code.
+
+- Build the Figma frames from the design system tokens and components. Show light and dark.
+- Show me the frames. Write code only after I agree on the design.
+- When two platforms get the same component, get one agreed Figma design before code starts on a platform.
+- This rule applies to a new component whose appearance is open. It does not apply to a bug fix or to a component that has a final design from me.
+- If the design or the scope is not clear, ask me for clarification, or ask to iterate with me in Figma. Do not guess.
+
 # Issue Tracking
 Whenever referencing a Linear ticket ID matching SILO-\d+, format it as a Markdown link using https://linear.app/onesilo/issue/<TICKET-ID>.
 
