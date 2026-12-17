@@ -44,6 +44,15 @@ Other rules:
 - Ready does not mean merge. Do not merge, queue, or turn on auto-merge unless I ask.
 - This workflow replaces any project instruction or skill that says the author marks the PR ready.
 
+# UI Design
+
+When we discuss the appearance of a new UI component, iterate on the design in Figma before you write code.
+
+- Build the Figma frames from the design system tokens and components. Show light and dark.
+- Show me the frames. Write code only after I agree on the design.
+- When two platforms get the same component, get one agreed Figma design before code starts on a platform.
+- This rule applies to a new component whose appearance is open. It does not apply to a bug fix or to a component that has a final design from me.
+- If the design or the scope is not clear, ask me for clarification, or ask to iterate with me in Figma. Do not guess.
 
 # UI Design
 
