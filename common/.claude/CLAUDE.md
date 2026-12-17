@@ -20,7 +20,30 @@ Always communicate using ASD-STE100 Simplified Technical English. Apply these ru
 # Source Code & Pull Requests
 
 Always lint code before committing.
-Unless directed to otherwise, only create draft PRs. I'll promote them when I think they are ready for wider review.
+
+You own a PR from the first push until it is ready for my review. I do not look at a draft.
+
+1. Always open a PR as a draft.
+2. Turn on Auto-fix immediately after you open the PR. Do not ask first. If Auto-fix is not available, tell me.
+3. Iterate on the draft. Fix CI failures and merge conflicts. Answer each comment from Copilot and other reviewers.
+4. Mark the PR ready with `gh pr ready <n>` when it is settled. Do not ask first. Then tell me that it is ready for my review.
+5. When I comment on a ready PR, make the changes and keep the PR ready. Reply on each thread.
+
+A PR is settled when all of these conditions are true on the latest commit:
+- All commits are pushed, and the local checks pass.
+- No CI check fails or is in progress. A check that skips drafts does not block this step.
+- The PR has no merge conflict with its base.
+- The Copilot review of the latest commit is complete, if the repository has Copilot reviews drafts.
+- Each review thread has a reply and is resolved. A question that only I can answer does not stay hidden in a draft: ask me in the session.
+- The title, the description, and the verification notes match the final change.
+
+Other rules:
+- Some CI builds start only when the PR becomes ready. Watch them. If one fails because of the change, fix it, and mark it ready again. Do not move the PR back to draft.
+- In a stack, mark the PRs ready from the bottom up. Each PR must be settled.
+- Keep the PR a draft when I ask for that, or when the work is an experiment or is not complete.
+- Ready does not mean merge. Do not merge, queue, or turn on auto-merge unless I ask.
+- This workflow replaces any project instruction or skill that says the author marks the PR ready.
+
 
 # UI Design
 
