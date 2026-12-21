@@ -79,19 +79,25 @@ git fetch --tags --quiet
 git tag --sort=-creatordate | head
 ```
 
-Then get the first release tag that contains the commit.
+Then list the release tags that contain the commit. The oldest release is first.
 
 ```bash
-git tag --contains <commit> --list '<pattern>' --sort=version:refname | head -1
+git tag --contains <commit> --list '<pattern>' --sort=version:refname
 ```
 
-No result means `Pre-Release`.
+- The first tag of a production release is the answer. Ignore the tag of a release candidate or a beta.
+- An empty list from a command that succeeds means `Pre-Release`.
+- If the command fails, write `Unknown`. An error is not an empty list.
 
 *A project that deploys without release tags.* Find the commit of the newest production deploy. Then test if that deploy contains the defect.
 
 ```bash
-git merge-base --is-ancestor <commit> <deployed commit> && echo "Production" || echo "Pre-Release"
+git merge-base --is-ancestor <commit> <deployed commit>; echo $?
 ```
+
+- `0` means `Production`.
+- `1` means `Pre-Release`.
+- A different value is an error. Write `Unknown`.
 
 The CLAUDE.md or the deploy documents of the project tell how production gets a deploy. If a GitHub workflow does the deploy, these commands find the workflow and list its runs.
 
@@ -167,16 +173,30 @@ The finding belongs to the repository that holds the code with the problem. That
 This skill holds no project values. Get them in this order, and stop at the first step that gives an answer.
 
 1. The CLAUDE.md of that repository names a tracker. Use it.
-2. The user's CLAUDE.md names a tracker for that repository or for its owner. Use it. `gh repo view --json owner --jq .owner.login` gives the owner.
+2. The user's CLAUDE.md names a tracker for that repository or for its owner. Use it.
 3. The current task has a ticket, and the finding is in the same repository. Use the tracker of that ticket.
-4. The repository has GitHub Issues. Use them. `gh repo view --json hasIssuesEnabled --jq .hasIssuesEnabled` gives `true`.
+4. The repository has GitHub Issues. Use them.
 5. If no step gives an answer, ask the user.
+
+Give the repository of the finding to each `gh` command, as an argument or with `--repo <owner>/<name>`. Without it, `gh` reads the repository of the session. The owner and the name are in the URL of the `origin` remote of that repository.
+
+This command tells if the repository has GitHub Issues, and if it is public.
+
+```bash
+gh repo view <owner>/<name> --json hasIssuesEnabled,visibility --jq '"issues=\(.hasIssuesEnabled) visibility=\(.visibility)"'
+```
 
 For Linear, find the team in this order:
 
 1. The team that the CLAUDE.md names.
-2. The team of the ticket of the current task.
+2. The team of the ticket of the current task, if that ticket is a Linear issue and the finding is in the same repository.
 3. The team that `list_teams` gives. If it gives more than one team, ask the user.
+
+**A finding with a security effect**
+
+Do this check before you write to a tracker. Step 4 also writes, when it adds a comment.
+
+The check applies to each finding that shows a way to get data or access. It applies also when the Impact value is not Security. If the tracker is a GitHub repository with the visibility `PUBLIC`, write nothing there. Tell the user immediately. A public issue or comment shows the hole to everyone.
 
 ### 4. Look for an existing issue
 
@@ -184,7 +204,7 @@ Search the open issues for the symptom and for the name of the file or the symbo
 
 If an issue exists, do not file a second one.
 - If you have new evidence, add it as a comment.
-- If the issue has the `Side Quest` label and your evidence is stronger, update it. Example: you reproduced an Unverified issue. Add the steps, change the evidence label, and get the priority again.
+- If the issue has the `Side Quest` label and your evidence is stronger, update it. Example: you reproduced an Unverified issue. Add the steps. Change the Evidence line in the body and the evidence label together, because the triage skill reads the body first. Then get the priority again.
 - If the issue does not have the `Side Quest` label, a person owns it. Do not change its labels or its priority. If your priority is higher, say so in the comment.
 - In the session, treat the finding as the priority that you got in step 2.
 - Count it as "already tracked" in the final summary.
@@ -212,21 +232,21 @@ Use `save_issue` with these values:
 - `priority`: from step 2. Urgent is 1, High is 2, Medium is 3, Low is 4.
 - `state`: the backlog status of the team. `list_issue_statuses` gives its name.
 - `labels`: the labels from the table, plus the labels that the project's CLAUDE.md requires for each issue.
-- `relatedTo`: the ticket of the current task, if there is one. The link shows where the finding came from.
+- `relatedTo`: the ticket of the current task, if it is a Linear issue. The link shows where the finding came from. A ticket of a different tracker goes on the Found line only.
 - No assignee and no cycle. No label that gives the work to a person or a group. No project, unless the project's CLAUDE.md requires one for this type of issue.
 
 If a label from the table does not exist, make it with `save_issue_label`.
 
 **GitHub Issues**
 
-Write the body to a file in the scratchpad directory. Then run these commands in the repository. Make each label that you use.
+Write the body to a file in the scratchpad directory. Then run these commands for the repository of the finding. Make each label that you use.
 
 ```bash
-gh label create side-quest --force --color 5E6AD2 --description "Found by a Claude session during other work. Not triaged."
+gh label create side-quest --repo <owner>/<name> --force --color 5E6AD2 --description "Found by a Claude session during other work. Not triaged."
 ```
 
 ```bash
-gh issue create --title "<title>" --body-file <path> --label side-quest --label data-loss --label reproduced --label "priority:urgent"
+gh issue create --repo <owner>/<name> --title "<title>" --body-file <path> --label side-quest --label data-loss --label reproduced --label "priority:urgent"
 ```
 
 GitHub has no priority field. Use one of the labels `priority:urgent`, `priority:high`, `priority:medium`, or `priority:low`.
@@ -234,10 +254,6 @@ GitHub has no priority field. Use one of the labels `priority:urgent`, `priority
 **A different tracker**
 
 Use the tools that the session has for that tracker. Keep the same title, body, labels, and priority.
-
-**A security finding in a public repository**
-
-Run `gh repo view --json visibility --jq .visibility`. If the result is `PUBLIC` and the impact is Security, do not file a public issue. Tell the user immediately. A public issue shows the hole to everyone.
 
 ### 6. Report and continue
 
@@ -255,7 +271,7 @@ If the tracker does not respond, do not drop the finding. Put the full text in t
 - Bad: `Sync bug`
 - Bad: `Follow-up from ABC-123`
 
-**Body:** use this template exactly. The triage skill reads the first six lines.
+**Body:** use this template exactly. The triage skill reads the first seven lines. The Repository line names the repository that holds the code with the problem, as `owner/name`.
 
 ```markdown
 **Impact:** Data Loss
@@ -264,6 +280,7 @@ If the tracker does not respond, do not drop the finding. Put the full text in t
 **Shipped in:** v1.5.0 (commit 3f2a91c, 2026-12-10)
 **Effort:** small
 **Found:** 2026-12-18, during ABC-123
+**Repository:** my-org/my-app
 
 ## Problem
 What is wrong, and who sees it. Two or three sentences.

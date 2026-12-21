@@ -127,10 +127,9 @@ The skill also records **Shipped in**: the first release that contains the defec
 
 ## Trackers
 
-The two skills hold no project values. They get the tracker from the CLAUDE.md of the project first, and then from this list.
+The two skills hold no project values. They get the tracker from the CLAUDE.md of the project first, and then from this list. For a repository that is not in the list, the `side-quest` skill finds the tracker.
 
 - A repository with the owner `onesilo` uses Linear, team `SILO`.
-- Each other repository uses its GitHub Issues.
 
 # Tools
 
