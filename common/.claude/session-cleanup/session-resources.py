@@ -161,7 +161,7 @@ def pr_for_commit(path):
     code, sha, err = run(["git", "-C", str(path), "rev-parse", "HEAD"])
     if code != 0:
         return {"state": "UNKNOWN", "error": (err or "git rev-parse failed")[:200]}
-    code, out, err = run(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls?per_page=100"],
+    code, out, err = run(["gh", "api", "--paginate", f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls?per_page=100"],
                          cwd=str(path), timeout=30)
     if code != 0:
         return {"state": "UNKNOWN", "error": (err or f"gh exit {code}")[:200]}
