@@ -151,10 +151,37 @@ def git_status(path):
     }
 
 
+def pr_for_commit(path):
+    """Return the PR that holds the HEAD commit. The result is the same as for pr_status().
+
+    An open PR wins over a merged one, and a merged one over a closed one, so a
+    caller never misses open work. GitHub gives an error for a commit that is not
+    pushed. That is an UNKNOWN state, so a caller keeps the worktree.
+    """
+    code, sha, err = run(["git", "-C", str(path), "rev-parse", "HEAD"])
+    if code != 0:
+        return {"state": "UNKNOWN", "error": (err or "git rev-parse failed")[:200]}
+    code, out, err = run(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls?per_page=100"],
+                         cwd=str(path), timeout=30)
+    if code != 0:
+        return {"state": "UNKNOWN", "error": (err or f"gh exit {code}")[:200]}
+    try:
+        prs = [{"number": p["number"], "url": p["html_url"],
+                "state": "OPEN" if p["state"] == "open" else "MERGED" if p["merged_at"] else "CLOSED",
+                "isDraft": p["draft"], "title": p["title"]} for p in json.loads(out)]
+    except (ValueError, KeyError, TypeError):
+        return {"state": "UNKNOWN", "error": "gh printed invalid JSON"}
+    rank = {"OPEN": 2, "MERGED": 1, "CLOSED": 0}
+    return max(prs, key=lambda p: (rank[p["state"]], p["number"]), default=None)
+
+
 def pr_status(path):
     """Return the PR, None when the branch has no PR, or an UNKNOWN state when the lookup failed."""
     if not shutil.which("gh"):
         return {"state": "UNKNOWN", "error": "gh is not installed"}
+    code, _, _ = run(["git", "-C", str(path), "symbolic-ref", "-q", "HEAD"])
+    if code == 1:  # detached HEAD: "gh pr view" needs a branch
+        return pr_for_commit(path)
     code, out, err = run(["gh", "pr", "view", "--json", "number,url,state,isDraft,title"], cwd=str(path), timeout=30)
     if code == 0 and out:
         try:

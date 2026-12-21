@@ -39,7 +39,7 @@ The app's own worktrees are not in the ledger. The daily job handles them.
   It keeps a package folder that a running `xcodebuild` uses.
 - `--session <id> --cwd <dir>`: act for a different session.
 - A git query that fails gives `git.error` and a null field. Callers treat it as unverified, not clean.
-- The JSON `pr` is null for no PR, and has `state: UNKNOWN` when the lookup failed. `worktrees` has the git and PR state of each ledger worktree.
+- The JSON `pr` is null for no PR, and has `state: UNKNOWN` when the lookup failed. On a detached HEAD, the lookup finds the PR by the HEAD commit. `worktrees` has the git and PR state of each ledger worktree.
 - The ledger hook records a worktree, a `-derivedDataPath` folder, or a package clone only when this Bash call created it, and skips commands with `||` or `if`.
 - The ledger hook finds a package clone in `cp`, `ditto`, `rsync`, `mkdir`, and `xcodebuild -clonedSourcePackagesDirPath` commands.
   A clone that a ledger already holds keeps its first owner.
