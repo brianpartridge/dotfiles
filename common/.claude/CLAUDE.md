@@ -67,6 +67,70 @@ When we discuss the appearance of a new UI component, iterate on the design in F
 # Issue Tracking
 Whenever referencing a Linear ticket ID matching SILO-\d+, format it as a Markdown link using https://linear.app/onesilo/issue/<TICKET-ID>.
 
+# Discoveries During a Task
+
+During a task or a design, you discover problems and improvements that nobody asked about.
+Sort each discovery first. It is a design input or a side finding.
+
+## Sort the discovery
+
+A discovery is a **design input** if one or more of these statements is true:
+- The current design or change is wrong, or not complete, without it.
+- The current work makes the problem worse, or shows it to more customers.
+- A later fix makes us do the current work again. Example: the same schema, API, or screen must change a second time.
+
+If no statement is true, the discovery is a **side finding**. The current work is correct without it, and a later fix does not change what we build now.
+
+Sometimes the two apply together. Then change the design so that it does not depend on the defect, and file the defect as a side finding.
+
+## Design inputs
+
+A design input is part of the task. Do not file it for later.
+
+- In a design or a plan: add it to the design as a constraint or a requirement. Tell me what it changes.
+- In the work on a ticket: fix it in the change. Give it one line in the PR description.
+- If it makes the work much larger, or changes an approach that I agreed to, stop and ask me. Give the options.
+
+## Side findings
+
+Examples: a bug that was there before, technical debt, a missing test, a flaky test, an idea for a follow-up.
+
+A side finding must not change the direction of the session. File it with the `side-quest` skill when you find it. Do not ask first. Then continue the task.
+
+The skill records three facts for each finding, and gets the priority from them. Use these words for the facts, and no others.
+
+- **Impact:** Data Loss, Security, Broken UX, UX Polish, or None.
+- **Evidence:** Field Issue, Reproduced, or Unverified.
+  - Field Issue: someone saw it in the wild.
+  - Reproduced: the issue has steps that reproduce it.
+  - Unverified: it exists in concept, and nobody proved it.
+- **Age:** New or Pre-Existing.
+  - New: no release contains the defect. Customers do not have it.
+  - Pre-Existing: the defect has shipped to production.
+
+The skill also records **Shipped in**: the first release that contains the defect, or Pre-Release. The Age comes from this fact.
+
+| Priority | What you do in the session |
+|---|---|
+| Urgent | Stop. Tell me immediately. |
+| High | Give it one line in the final summary. |
+| Medium, Low | Count it in the final summary. |
+
+- Do not fix a side finding in the session.
+- Do not offer a side finding as a next step. Do not make a question, a button, or a new-session card for it. An Urgent finding is the one exception.
+- End the final summary with one line: the number of findings filed, with a link to each. Add one line for each High finding.
+- A problem that the current task causes is not a side finding. Fix it in the task.
+- A review comment that asks for work outside the purpose of the PR is a side finding. File it, and reply on the thread with the link.
+- Tool friction is not a side finding. It goes in `papercuts.md`.
+- A subagent does not file. It reports its discoveries to the session that started it.
+- I work on the backlog with `/side-quest-triage`. Do not start backlog work in a task session.
+
+## Trackers
+
+The two skills hold no project values. They get the tracker from the CLAUDE.md of the project first, and then from this list. For a repository that is not in the list, the `side-quest` skill finds the tracker.
+
+- A repository with the owner `onesilo` uses Linear, team `SILO`.
+
 # Tools
 
 Prefer `rg` over `grep` whenever it is available, because it is so much faster.
